@@ -35,6 +35,7 @@ curl -X POST http://127.0.0.1:8791/v1/chat/completions \
   -H "x-session-id: my-project" \
   -d '{"model":"gpt-4.1","messages":[{"role":"user","content":"hi"}]}'
 curl "http://127.0.0.1:8791/report?id=my-project"
+curl "http://127.0.0.1:8791/report.csv"   # CSV spend report, one row per session (model,tokens,cost,rounds)
 ```
 
 ---
