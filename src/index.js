@@ -80,6 +80,28 @@ export class Budget {
   all() {
     return [...this.sessions.keys()].map((id) => this.report(id))
   }
+
+  reportCsv(id = null) {
+    const rows = id ? [this.report(id)].filter(Boolean) : this.all()
+    return toReportCsv(rows)
+  }
+}
+
+function csvCell(value) {
+  const s = String(value ?? "")
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+
+/** Format one or more session reports as an accounting CSV (one row per session). */
+export function toReportCsv(reports) {
+  const lines = ["model,tokens,cost,rounds"]
+  for (const rep of reports || []) {
+    if (!rep) continue
+    const models = Object.keys(rep.byModel || {}).sort()
+    const model = models.length > 0 ? models.join(";") : "unknown"
+    lines.push([csvCell(model), rep.tokens, rep.spendUsd, rep.rounds].join(","))
+  }
+  return lines.join("\n") + "\n"
 }
 
 /** Price table per 1M tokens, in USD. */

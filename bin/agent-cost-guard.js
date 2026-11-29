@@ -66,6 +66,12 @@ http
       res.writeHead(200, { "Content-Type": "application/json" })
       return res.end(JSON.stringify(rep, null, 2))
     }
+    if (url.pathname === "/report.csv") {
+      const id = url.searchParams.get("id")
+      const csv = budget.reportCsv(id)
+      res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8" })
+      return res.end(csv)
+    }
 
     const verdict = budget.check(sessionId, { estimatedTokens: estimate(body) })
     if (!verdict.allowed) {

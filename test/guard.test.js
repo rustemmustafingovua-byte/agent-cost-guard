@@ -92,3 +92,27 @@ test("record handles zero or missing tokens", () => {
   assert.equal(s.tokens, 0)
   assert.equal(s.rounds, 1)
 })
+
+test("reportCsv returns the accounting header and one row per session", () => {
+  const b = new Budget()
+  b.record("s1", { model: "gpt-4.1", promptTokens: 1000, completionTokens: 500, priceIn: 2, priceOut: 8 })
+  b.record("s2", { model: "claude-haiku-4-5", promptTokens: 2000, completionTokens: 1000, priceIn: 1, priceOut: 5 })
+  b.record("s2", { model: "claude-haiku-4-5", promptTokens: 500, completionTokens: 500, priceIn: 1, priceOut: 5 })
+
+  const csv = b.reportCsv()
+  const lines = csv.trim().split("\n")
+  assert.equal(lines[0], "model,tokens,cost,rounds")
+  assert.equal(lines.length, 3)
+  assert.equal(lines[1], "gpt-4.1,1500,0.006,1")
+  assert.equal(lines[2], "claude-haiku-4-5,4000,0.01,2")
+
+  const single = b.reportCsv("s1").trim().split("\n")
+  assert.equal(single.length, 2)
+  assert.equal(single[0], "model,tokens,cost,rounds")
+  assert.equal(single[1], "gpt-4.1,1500,0.006,1")
+})
+
+test("reportCsv returns only the header when no sessions exist", () => {
+  const b = new Budget()
+  assert.equal(b.reportCsv(), "model,tokens,cost,rounds\n")
+})
